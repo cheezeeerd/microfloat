@@ -1,6 +1,14 @@
 use microfloat::{f4e2m1fn, f8e4m3, f8e4m3b11fnuz, f8e8m0fnu};
 
 #[test]
+fn unsigned_sum_does_not_add_the_smallest_scale() {
+    let min = f8e8m0fnu::from_bits(0);
+    assert_eq!(core::iter::empty::<f8e8m0fnu>().sum::<f8e8m0fnu>(), min);
+    assert_eq!([min].into_iter().sum::<f8e8m0fnu>(), min);
+    assert_eq!([min, min].iter().sum::<f8e8m0fnu>(), min + min);
+}
+
+#[test]
 fn remainder_special_values() {
     assert!((f8e4m3::NAN % f8e4m3::ONE).is_nan());
     assert!((f8e4m3::INFINITY % f8e4m3::from_f32(2.0)).is_nan());

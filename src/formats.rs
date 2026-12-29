@@ -742,7 +742,12 @@ macro_rules! define_format {
 
         impl core::iter::Sum for $type {
             fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
-                iter.fold(Self::ZERO, core::ops::Add::add)
+                if matches!($format::ZERO, ZeroMode::None) {
+                    // ZERO is a positive scale, so only use it for an empty sum.
+                    iter.reduce(core::ops::Add::add).unwrap_or(Self::ZERO)
+                } else {
+                    iter.fold(Self::ZERO, core::ops::Add::add)
+                }
             }
         }
 
