@@ -211,8 +211,17 @@ pub const fn abs_bits<F: Format>(bits: u8) -> u8 {
     }
 }
 
+pub const fn canonical_bits<F: Format>(bits: u8) -> u8 {
+    // In a sub-byte raw view, any set bit above the magnitude makes the value negative.
+    if F::STORAGE_BITS < 8 && is_negative_bits::<F>(bits) {
+        magnitude_bits::<F>(bits) | F::SIGN_BIT
+    } else {
+        bits
+    }
+}
+
 pub const fn next_up_bits<F: Format>(bits: u8) -> u8 {
-    let bits = bits & F::STORAGE_MASK;
+    let bits = canonical_bits::<F>(bits);
     let class = classify_bits::<F>(bits);
     if class.is_nan {
         return bits;
@@ -251,7 +260,7 @@ pub const fn next_up_bits<F: Format>(bits: u8) -> u8 {
 }
 
 pub const fn next_down_bits<F: Format>(bits: u8) -> u8 {
-    let bits = bits & F::STORAGE_MASK;
+    let bits = canonical_bits::<F>(bits);
     let class = classify_bits::<F>(bits);
     if class.is_nan {
         return bits;
@@ -560,7 +569,7 @@ pub const fn exp2i(exp: i32) -> f32 {
 
 pub const fn total_key<F: Format>(bits: u8) -> i16 {
     let widened = if F::STORAGE_BITS < 8 {
-        (bits & F::STORAGE_MASK) << (8 - F::STORAGE_BITS)
+        canonical_bits::<F>(bits) << (8 - F::STORAGE_BITS)
     } else {
         bits
     };

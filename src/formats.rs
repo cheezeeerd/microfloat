@@ -235,6 +235,7 @@ macro_rules! define_format {
             /// All eight bits are preserved in the byte. For sub-byte formats,
             /// byte values outside the canonical storage range are decoded compatibly
             /// with `ml-dtypes` raw-byte views and may alias canonical values.
+            /// Comparisons and adjacent values use the decoded value of each alias.
             pub const fn from_bits(bits: u8) -> Self {
                 Self(MicroFloat::<$format>::from_bits(bits))
             }

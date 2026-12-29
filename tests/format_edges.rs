@@ -205,6 +205,30 @@ fn next_methods_cover_named_edges() {
     );
 }
 
+#[test]
+fn sub_byte_aliases_compare_and_step_like_their_decoded_value() {
+    macro_rules! check {
+        ($ty:ty) => {
+            for bits in 0..=u8::MAX {
+                let value = <$ty>::from_bits(bits);
+                let canonical = <$ty>::from_f32(value.to_f32());
+                assert_eq!(value.to_bits(), bits);
+                assert_eq!(
+                    value.partial_cmp(&canonical),
+                    Some(core::cmp::Ordering::Equal)
+                );
+                assert_eq!(value, canonical);
+                assert!(value.total_cmp(&canonical).is_eq());
+                assert_eq!(value.next_up().to_bits(), canonical.next_up().to_bits());
+                assert_eq!(value.next_down().to_bits(), canonical.next_down().to_bits());
+            }
+        };
+    }
+    check!(f4e2m1fn);
+    check!(f6e2m3fn);
+    check!(f6e3m2fn);
+}
+
 fn assert_next_methods<T: StepFloat>(name: &str, max_bits: u8) {
     let sorted = sorted_representable_values::<T>(max_bits);
     for raw in 0..=max_bits {

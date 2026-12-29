@@ -5,7 +5,7 @@ use core::ops::{
 };
 use core::str::FromStr;
 
-use crate::bits::{nan_bits, negate_bits};
+use crate::bits::{canonical_bits, nan_bits, negate_bits};
 use crate::format::{Format, NanEncoding};
 use crate::micro::MicroFloat;
 
@@ -48,7 +48,7 @@ impl<F: Format> PartialEq for MicroFloat<F> {
         } else if self.classify() == FpCategory::Zero && other.classify() == FpCategory::Zero {
             true
         } else {
-            self.bits == other.bits
+            canonical_bits::<F>(self.bits) == canonical_bits::<F>(other.bits)
         }
     }
 }
