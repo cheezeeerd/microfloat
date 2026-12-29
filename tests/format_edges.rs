@@ -151,6 +151,15 @@ fn format_query_helpers() {
 }
 
 #[test]
+fn unsigned_total_order_follows_the_exponent() {
+    for bits in 0..u8::MAX {
+        let value = f8e8m0fnu::from_bits(bits);
+        let next = f8e8m0fnu::from_bits(bits + 1);
+        assert!(value.total_cmp(&next).is_lt(), "bits={bits:#04x}");
+    }
+}
+
+#[test]
 fn next_methods_cover_every_canonical_value() {
     assert_next_methods::<f8e3m4>("f8e3m4", 0xff);
     assert_next_methods::<f8e4m3>("f8e4m3", 0xff);

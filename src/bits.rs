@@ -559,6 +559,10 @@ pub const fn exp2i(exp: i32) -> f32 {
 }
 
 pub const fn total_key<F: Format>(bits: u8) -> i16 {
+    if matches!(F::SIGN, SignMode::Unsigned) {
+        // E8M0 stores increasing exponents followed by a single NaN.
+        return bits as i16;
+    }
     let widened = if F::STORAGE_BITS < 8 {
         (bits & F::STORAGE_MASK) << (8 - F::STORAGE_BITS)
     } else {
